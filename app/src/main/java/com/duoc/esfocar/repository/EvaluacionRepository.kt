@@ -6,32 +6,22 @@ import com.duoc.esfocar.data.api.EvaluacionRemota
 import com.duoc.esfocar.data.api.EvaluacionesApi
 import kotlinx.coroutines.flow.Flow
 
-/**
- * Las evaluaciones se guardan siempre primero en el teléfono (Room) y se envían
- * al microservicio cuando hay red. Así la app funciona igual sin conexión.
- */
 class EvaluacionRepository(
     private val dao: EvaluacionDao,
     private val api: EvaluacionesApi? = null
 ) {
-
     val evaluaciones: Flow<List<EvaluacionEntity>> = dao.obtenerTodas()
 
     fun evaluacionesDe(aspirante: String): Flow<List<EvaluacionEntity>> {
         return dao.obtenerPorAspirante(aspirante.trim())
     }
 
-    /** Crea la evaluación en el teléfono y trata de enviarla al servidor. */
     suspend fun guardar(evaluacion: EvaluacionEntity): Long {
         val id = dao.insertar(evaluacion)
         enviar(evaluacion.copy(id = id))
         return id
     }
 
-    /**
-     * Corrige la retroalimentación. Si ya estaba en el servidor, la actualiza allá también;
-     * si no hay red, el cambio queda en el teléfono y se informa al usuario.
-     */
     suspend fun actualizarObservaciones(evaluacion: EvaluacionEntity, observaciones: String): ResultadoOperacion {
         val actualizada = evaluacion.copy(observaciones = observaciones.trim())
         val remoteId = evaluacion.remoteId
@@ -46,7 +36,6 @@ class EvaluacionRepository(
         return ResultadoOperacion.EXITO
     }
 
-    /** Una evaluación que ya está en el servidor solo se borra con conexión, para no dejarla huérfana. */
     suspend fun eliminar(evaluacion: EvaluacionEntity): ResultadoOperacion {
         val remoteId = evaluacion.remoteId
         if (remoteId != null && api != null) {
@@ -60,10 +49,6 @@ class EvaluacionRepository(
         return ResultadoOperacion.EXITO
     }
 
-    /**
-     * Sube lo pendiente y baja lo que otros dispositivos hayan registrado.
-     * Devuelve cuántas evaluaciones cambiaron, o -1 si no se pudo hablar con el servidor.
-     */
     suspend fun sincronizar(): Int {
         val servidor = api ?: return -1
         var cambios = 0

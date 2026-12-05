@@ -3,10 +3,8 @@ package com.duoc.esfocar.rubricas;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
-/** Carga las seis rúbricas oficiales la primera vez que arranca el servicio. */
 @Component
 public class DatosIniciales implements CommandLineRunner {
-
     private final RubricaRepository repository;
 
     public DatosIniciales(RubricaRepository repository) {

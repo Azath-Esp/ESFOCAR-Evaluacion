@@ -11,9 +11,7 @@ import com.duoc.esfocar.repository.EvaluacionRepository
 import com.duoc.esfocar.ui.rubricas.RubricaItem
 import kotlinx.coroutines.flow.Flow
 
-/** Une la lógica de GestorEvaluaciones con el ciclo de vida de Android. */
 class EvaluacionesViewModel(application: Application) : AndroidViewModel(application) {
-
     private val gestor = GestorEvaluaciones(
         scope = viewModelScope,
         repository = EvaluacionRepository(

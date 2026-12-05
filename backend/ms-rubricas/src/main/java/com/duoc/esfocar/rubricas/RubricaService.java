@@ -5,7 +5,6 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class RubricaService {
-
     private static final double TOLERANCIA = 0.001;
 
     private final RubricaRepository repository;
@@ -52,7 +51,6 @@ public class RubricaService {
         repository.deleteById(id);
     }
 
-    /** Las ponderaciones de los criterios de una rúbrica deben sumar 100%. */
     static void validarPonderaciones(Rubrica rubrica) {
         if (rubrica.getCriterios() == null || rubrica.getCriterios().isEmpty()) {
             return;

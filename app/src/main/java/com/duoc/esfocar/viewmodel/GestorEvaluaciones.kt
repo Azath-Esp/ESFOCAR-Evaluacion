@@ -11,19 +11,13 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 
-/**
- * Lógica de las evaluaciones (guardar, sincronizar, editar y eliminar).
- * Está separada del ViewModel de Android para poder probarla sin teléfono.
- */
 class GestorEvaluaciones(
     private val scope: CoroutineScope,
     private val repository: EvaluacionRepository,
     hayConexion: Flow<Boolean>
 ) {
-
     val evaluaciones: Flow<List<EvaluacionEntity>> = repository.evaluaciones
 
-    /** Mensaje para mostrar al usuario después de sincronizar, editar o borrar. */
     var mensaje by mutableStateOf<String?>(null)
         private set
 
@@ -31,7 +25,6 @@ class GestorEvaluaciones(
         private set
 
     init {
-        // Cada vez que vuelve la red se suben las evaluaciones pendientes.
         scope.launch {
             hayConexion.collect { conectado ->
                 if (conectado) sincronizarAhora(avisar = false)

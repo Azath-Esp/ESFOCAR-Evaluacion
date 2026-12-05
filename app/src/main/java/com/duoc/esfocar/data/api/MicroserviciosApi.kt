@@ -9,7 +9,6 @@ import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Path
 
-/** Evaluación tal como la entrega y la recibe el microservicio ms-evaluaciones. */
 data class EvaluacionRemota(
     val id: Long? = null,
     val aspirante: String,
@@ -27,7 +26,6 @@ data class CriterioRemoto(
     val orden: Int
 )
 
-/** Rúbrica tal como la entrega el microservicio ms-rubricas. */
 data class RubricaRemota(
     val id: Long? = null,
     val codigo: String,
@@ -40,7 +38,6 @@ data class RubricaRemota(
 )
 
 interface EvaluacionesApi {
-
     @GET("api/evaluaciones")
     suspend fun listar(): List<EvaluacionRemota>
 
@@ -55,7 +52,6 @@ interface EvaluacionesApi {
 }
 
 interface RubricasApi {
-
     @GET("api/rubricas")
     suspend fun listar(): List<RubricaRemota>
 
@@ -64,7 +60,6 @@ interface RubricasApi {
 }
 
 object MicroserviciosClient {
-
     private fun <T> crear(baseUrl: String, servicio: Class<T>): T =
         Retrofit.Builder()
             .baseUrl(baseUrl)

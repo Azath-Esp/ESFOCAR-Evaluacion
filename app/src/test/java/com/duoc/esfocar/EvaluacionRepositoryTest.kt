@@ -19,7 +19,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Tabla falsa en memoria para probar el repositorio sin teléfono ni base real. */
 class EvaluacionDaoEnMemoria : EvaluacionDao {
     private val filas = MutableStateFlow<List<EvaluacionEntity>>(emptyList())
     private var siguienteId = 1L
@@ -53,7 +52,6 @@ class EvaluacionDaoEnMemoria : EvaluacionDao {
         filas.value.mapNotNull { it.remoteId }
 }
 
-/** Microservicio falso: guarda en una lista y puede simular que no hay red. */
 class EvaluacionesApiFalsa : EvaluacionesApi {
     val almacenadas = mutableListOf<EvaluacionRemota>()
     var sinRed = false
@@ -89,7 +87,6 @@ class EvaluacionesApiFalsa : EvaluacionesApi {
 }
 
 class EvaluacionRepositoryTest {
-
     private val dao = EvaluacionDaoEnMemoria()
     private val api = EvaluacionesApiFalsa()
     private val repository = EvaluacionRepository(dao, api)

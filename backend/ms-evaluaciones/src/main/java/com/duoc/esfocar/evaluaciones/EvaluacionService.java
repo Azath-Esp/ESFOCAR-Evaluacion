@@ -7,7 +7,6 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class EvaluacionService {
-
     private final EvaluacionRepository repository;
 
     public EvaluacionService(EvaluacionRepository repository) {
@@ -49,7 +48,6 @@ public class EvaluacionService {
         repository.deleteById(id);
     }
 
-    /** La escala ESFOCAR trunca a dos decimales, no redondea. */
     static double truncar(double nota) {
         return BigDecimal.valueOf(nota).setScale(2, RoundingMode.DOWN).doubleValue();
     }
