@@ -8,7 +8,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import com.duoc.esfocar.ui.rubricas.RubricasDemoData
+import com.duoc.esfocar.ui.rubricas.RubricaSeleccionada
 import com.duoc.esfocar.ui.theme.AppEsfocar_Grupo15Theme
 import com.duoc.esfocar.viewmodel.EvaluacionesViewModel
 
@@ -16,6 +16,7 @@ class EvaluacionActivity : ComponentActivity() {
 
     companion object {
         const val EXTRA_RUBRICA_ID = "rubrica_id"
+        const val EXTRA_RUBRICA = "rubrica"
     }
 
     private val evaluacionesViewModel: EvaluacionesViewModel by viewModels()
@@ -24,9 +25,10 @@ class EvaluacionActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        val rubricaId = intent.getStringExtra(EXTRA_RUBRICA_ID).orEmpty()
-        val rubrica = RubricasDemoData.obtenerRubricasBase().find { it.id == rubricaId }
-            ?: RubricasDemoData.obtenerRubricasBase().first()
+        val rubrica = RubricaSeleccionada.resolver(
+            json = intent.getStringExtra(EXTRA_RUBRICA),
+            rubricaId = intent.getStringExtra(EXTRA_RUBRICA_ID)
+        )
 
         setContent {
             val hayConexion by evaluacionesViewModel.hayConexion.collectAsState(initial = true)

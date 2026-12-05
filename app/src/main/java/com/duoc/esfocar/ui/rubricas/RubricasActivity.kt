@@ -23,6 +23,7 @@ class RubricasActivity : ComponentActivity() {
                     onIniciarEvaluacion = { rubrica ->
                         val intent = Intent(this, EvaluacionActivity::class.java)
                         intent.putExtra(EvaluacionActivity.EXTRA_RUBRICA_ID, rubrica.id)
+                        intent.putExtra(EvaluacionActivity.EXTRA_RUBRICA, RubricaSeleccionada.aJson(rubrica))
                         startActivity(intent)
                     }
                 )
