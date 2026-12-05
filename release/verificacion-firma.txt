@@ -18,17 +18,23 @@ Signer #1 public key SHA-1 digest: 084b9b3b70523c2be5482563123f1f867b25eb0a
 Signer #1 public key MD5 digest: 15faf97f57b65a1f9e1ed15c4bd4180a
 
 == keytool -list -v -keystore app/esfocar-release.jks
-Tipo de Almacén de Claves: PKCS12
-Proveedor de Almacén de Claves: SUN
+Keystore type: PKCS12
+Keystore provider: SUN
 
-Su almacén de claves contiene 1 entrada
+Your keystore contains 1 entry
 
-Nombre de Alias: esfocar
-Fecha de Creación: Nov 30, 2026
-Tipo de Entrada: PrivateKeyEntry
-Longitud de la Cadena de Certificado: 1
-Certificado[1]:
-Propietario: CN=ESFOCAR Grupo 15, OU=DSY1105, O=Duoc UC, L=Santiago, C=CL
-Emisor: CN=ESFOCAR Grupo 15, OU=DSY1105, O=Duoc UC, L=Santiago, C=CL
-Número de serie: 7e589e5054715c07
-Válido desde: Mon Nov 30 21:03:10 CLST 2026 hasta: Fri Apr 17 20:03:10 CLT 2054
+Alias name: esfocar
+Creation date: Nov 30, 2026
+Entry type: PrivateKeyEntry
+Certificate chain length: 1
+Certificate[1]:
+Owner: CN=ESFOCAR Grupo 15, OU=DSY1105, O=Duoc UC, L=Santiago, C=CL
+Issuer: CN=ESFOCAR Grupo 15, OU=DSY1105, O=Duoc UC, L=Santiago, C=CL
+Serial number: 7e589e5054715c07
+Valid from: Mon Nov 30 21:03:10 CLST 2026 until: Fri Apr 17 20:03:10 CLT 2054
+Certificate fingerprints:
+	 SHA1: 69:C5:F9:51:F2:BE:E7:9E:96:EA:F6:D0:48:E9:51:94:88:82:9E:38
+	 SHA256: 58:2C:7C:4D:05:48:34:FC:DF:4E:66:C7:50:98:C1:D6:49:9C:C7:3C:52:13:B4:02:99:42:95:C2:BB:7B:2E:FE
+Signature algorithm name: SHA384withRSA
+Subject Public Key Algorithm: 2048-bit RSA key
+Version: 3
