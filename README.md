@@ -134,3 +134,15 @@ cd backend && ./gradlew test                                              # micr
 * Para volver a generarlo: `./gradlew :app:assembleRelease` (queda en `app/build/outputs/apk/release/`).
 
 Captura de la verificación de la firma (`apksigner verify`) y de la llave: ver `release/verificacion-firma.txt`.
+
+---
+
+## Documentación y capturas
+
+* Documentación técnica en PDF: [`docs/Documentacion_ESFOCAR.pdf`](docs/Documentacion_ESFOCAR.pdf). Incluye arquitectura, endpoints, pruebas con su cobertura, la verificación del APK firmado y de la llave, y los pasos para ejecutar.
+* Capturas de la app en [`docs/capturas`](docs/capturas):
+
+| Inicio de sesión | Inicio | Rúbricas | Evaluación | API externa |
+|---|---|---|---|---|
+| ![](docs/capturas/01-login.png) | ![](docs/capturas/02-inicio.png) | ![](docs/capturas/03-rubricas.png) | ![](docs/capturas/05-formulario-evaluacion.png) | ![](docs/capturas/04-api-externa-avisos.png) |
+
