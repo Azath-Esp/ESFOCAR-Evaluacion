@@ -94,7 +94,7 @@ fun ComunicadosScreen(modifier: Modifier = Modifier) {
                 onClick = { cargarDatos() },
                 enabled = !cargando,
                 colors = ButtonDefaults.buttonColors(containerColor = VerdeInstitucional),
-                shape = RoundedCornerShape(8.dp)
+                shape = RoundedCornerShape(12.dp)
             ) {
                 Icon(
                     imageVector = Icons.Filled.Refresh,
@@ -119,7 +119,7 @@ fun ComunicadosScreen(modifier: Modifier = Modifier) {
             ) {
                 Card(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(16.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
@@ -155,7 +155,7 @@ fun ComunicadosScreen(modifier: Modifier = Modifier) {
                 items(comunicados) { item ->
                     Card(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(10.dp),
+                        shape = RoundedCornerShape(14.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                     ) {

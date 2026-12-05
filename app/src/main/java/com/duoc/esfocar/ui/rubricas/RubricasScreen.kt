@@ -68,7 +68,6 @@ fun RubricasScreen(
     }
     var origenServidor by remember { mutableStateOf(false) }
 
-    // Se intenta traer las rúbricas oficiales del microservicio; sin red se usan las locales.
     LaunchedEffect(Unit) {
         val remotas = RubricasServidorRepository(MicroserviciosClient.rubricas).obtener()
         if (!remotas.isNullOrEmpty()) {
@@ -187,7 +186,7 @@ fun TarjetaRubrica(
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
@@ -276,7 +275,7 @@ fun TarjetaRubrica(
                 OutlinedButton(
                     onClick = onEditarClick,
                     modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(8.dp)
+                    shape = RoundedCornerShape(12.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Filled.Edit,
@@ -290,7 +289,7 @@ fun TarjetaRubrica(
                 Button(
                     onClick = onIniciarClick,
                     modifier = Modifier.weight(1.5f),
-                    shape = RoundedCornerShape(8.dp)
+                    shape = RoundedCornerShape(12.dp)
                 ) {
                     Text("Evaluar")
                     Spacer(modifier = Modifier.width(6.dp))

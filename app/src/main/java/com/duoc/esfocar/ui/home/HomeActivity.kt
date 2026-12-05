@@ -433,20 +433,21 @@ fun TabEvaluaciones(
         Card(
             modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant
+                containerColor = MaterialTheme.colorScheme.secondaryContainer
             ),
-            shape = RoundedCornerShape(12.dp)
+            shape = RoundedCornerShape(16.dp)
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Text(
                     text = "Bienvenido, ${if (nombre.isNotEmpty()) nombre else if (esEstudiante) "Estudiante" else "Docente"}",
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer
                 )
                 Text(
-                    text = if (esEstudiante) "Portal del Estudiante — Mis Evaluaciones y Calificaciones" else "Escuela de Formación — Sistema de Evaluación Práctica",
+                    text = if (esEstudiante) "Portal del Estudiante: mis evaluaciones y calificaciones" else "Escuela de Formación, Sistema de Evaluación Práctica",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSecondaryContainer
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 AnimatedContent(
@@ -535,7 +536,7 @@ fun TarjetaEvaluacion(
     Card(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(10.dp),
+        shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
@@ -590,7 +591,7 @@ fun TarjetaEvaluacion(
                 }
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Ver ficha completa y promedio ➜",
+                    text = "Ver ficha completa y promedio",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Medium
@@ -601,7 +602,7 @@ fun TarjetaEvaluacion(
                     modifier = Modifier
                         .background(
                             color = MaterialTheme.colorScheme.primaryContainer,
-                            shape = RoundedCornerShape(8.dp)
+                            shape = RoundedCornerShape(12.dp)
                         )
                         .padding(horizontal = 10.dp, vertical = 6.dp)
                 ) {
@@ -653,7 +654,7 @@ fun TabDocumentos(
             colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.secondaryContainer
             ),
-            shape = RoundedCornerShape(12.dp)
+            shape = RoundedCornerShape(16.dp)
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -681,7 +682,7 @@ fun TabDocumentos(
                     Button(
                         onClick = onCargarClick,
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(8.dp)
+                        shape = RoundedCornerShape(12.dp)
                     ) {
                         Icon(Icons.Filled.UploadFile, contentDescription = null)
                         Spacer(modifier = Modifier.width(8.dp))
@@ -718,7 +719,7 @@ fun TabDocumentos(
                 items(documentos, key = { it.id }) { doc ->
                     Card(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(10.dp),
+                        shape = RoundedCornerShape(14.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
                     ) {
@@ -905,7 +906,7 @@ fun TabPerfil(
 
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(12.dp),
+            shape = RoundedCornerShape(16.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
         ) {
@@ -937,7 +938,7 @@ fun TabPerfil(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(48.dp),
-            shape = RoundedCornerShape(10.dp)
+            shape = RoundedCornerShape(14.dp)
         ) {
             Icon(
                 imageVector = Icons.Filled.Edit,
@@ -957,7 +958,7 @@ fun TabPerfil(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(48.dp),
-            shape = RoundedCornerShape(10.dp)
+            shape = RoundedCornerShape(14.dp)
         ) {
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.ExitToApp,
