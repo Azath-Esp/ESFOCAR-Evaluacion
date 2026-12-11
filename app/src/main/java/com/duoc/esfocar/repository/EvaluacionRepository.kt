@@ -5,6 +5,8 @@ import com.duoc.esfocar.data.EvaluacionEntity
 import com.duoc.esfocar.data.api.EvaluacionRemota
 import com.duoc.esfocar.data.api.EvaluacionesApi
 import kotlinx.coroutines.flow.Flow
+import retrofit2.HttpException
+import java.io.IOException
 
 class EvaluacionRepository(
     private val dao: EvaluacionDao,
@@ -28,8 +30,10 @@ class EvaluacionRepository(
         if (remoteId != null && api != null) {
             try {
                 api.actualizar(remoteId, aRemota(actualizada))
-            } catch (e: Exception) {
+            } catch (e: IOException) {
                 return ResultadoOperacion.SIN_CONEXION
+            } catch (e: HttpException) {
+                return ResultadoOperacion.ERROR_SERVIDOR
             }
         }
         dao.actualizar(actualizada)
@@ -41,8 +45,10 @@ class EvaluacionRepository(
         if (remoteId != null && api != null) {
             try {
                 api.eliminar(remoteId)
-            } catch (e: Exception) {
+            } catch (e: IOException) {
                 return ResultadoOperacion.SIN_CONEXION
+            } catch (e: HttpException) {
+                return ResultadoOperacion.ERROR_SERVIDOR
             }
         }
         dao.eliminarPorId(evaluacion.id)
@@ -63,7 +69,9 @@ class EvaluacionRepository(
                     dao.insertar(desdeRemota(remota))
                     cambios++
                 }
-        } catch (e: Exception) {
+        } catch (e: IOException) {
+            return -1
+        } catch (e: HttpException) {
             return -1
         }
         return cambios
@@ -75,7 +83,9 @@ class EvaluacionRepository(
             val creada = servidor.crear(aRemota(evaluacion))
             dao.actualizar(evaluacion.copy(remoteId = creada.id))
             true
-        } catch (e: Exception) {
+        } catch (e: IOException) {
+            false
+        } catch (e: HttpException) {
             false
         }
     }
@@ -103,4 +113,4 @@ class EvaluacionRepository(
     }
 }
 
-enum class ResultadoOperacion { EXITO, SIN_CONEXION }
+enum class ResultadoOperacion { EXITO, SIN_CONEXION, ERROR_SERVIDOR }

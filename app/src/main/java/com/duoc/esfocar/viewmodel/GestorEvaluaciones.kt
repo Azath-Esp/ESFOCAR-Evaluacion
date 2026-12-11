@@ -86,6 +86,7 @@ class GestorEvaluaciones(
             mensaje = when (repository.actualizarObservaciones(evaluacion, observaciones)) {
                 ResultadoOperacion.EXITO -> "Retroalimentación actualizada."
                 ResultadoOperacion.SIN_CONEXION -> "Sin conexión: no se pudo actualizar en el servidor."
+                ResultadoOperacion.ERROR_SERVIDOR -> "El servidor rechazó el cambio. Revisa los datos e inténtalo de nuevo."
             }
         }
     }
@@ -95,6 +96,7 @@ class GestorEvaluaciones(
             mensaje = when (repository.eliminar(evaluacion)) {
                 ResultadoOperacion.EXITO -> "Evaluación eliminada."
                 ResultadoOperacion.SIN_CONEXION -> "Necesitas conexión para eliminar una evaluación ya sincronizada."
+                ResultadoOperacion.ERROR_SERVIDOR -> "El servidor no pudo eliminar la evaluación."
             }
         }
     }

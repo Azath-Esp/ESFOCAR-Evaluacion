@@ -55,10 +55,12 @@ class EvaluacionDaoEnMemoria : EvaluacionDao {
 class EvaluacionesApiFalsa : EvaluacionesApi {
     val almacenadas = mutableListOf<EvaluacionRemota>()
     var sinRed = false
+    var errorServidor = false
     private var siguienteId = 100L
 
     private fun revisarRed() {
         if (sinRed) throw IOException("sin red")
+        if (errorServidor) throw errorHttp(500)
     }
 
     override suspend fun listar(): List<EvaluacionRemota> {
@@ -240,4 +242,25 @@ class EvaluacionRepositoryTest {
         assertEquals(3L, devuelta.remoteId)
         assertEquals(99L, devuelta.fecha)
     }
+
+    @Test
+    fun siElServidorFallaAlEditarNoSeCambiaNadaLocal() = runBlocking {
+        val api = EvaluacionesApiFalsa()
+        val repository = EvaluacionRepository(dao, api)
+        val id = repository.guardar(nuevaEvaluacionDePrueba())
+        val guardada = dao.todas.first { it.id == id }
+        api.errorServidor = true
+        assertEquals(ResultadoOperacion.ERROR_SERVIDOR, repository.actualizarObservaciones(guardada, "Texto nuevo y suficientemente largo"))
+        assertEquals(ResultadoOperacion.ERROR_SERVIDOR, repository.eliminar(guardada))
+        assertEquals(guardada, dao.todas.first { it.id == id })
+        assertEquals(-1, repository.sincronizar())
+    }
+
+    private fun nuevaEvaluacionDePrueba() = EvaluacionEntity(
+        aspirante = "Pedro Díaz",
+        rubricaId = "rub-1",
+        rubricaTitulo = "Control vehicular",
+        nota = 5.0,
+        observaciones = "Buen manejo del procedimiento"
+    )
 }
