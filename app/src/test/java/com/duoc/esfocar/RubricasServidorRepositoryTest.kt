@@ -8,7 +8,6 @@ import java.io.IOException
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
 import org.junit.Test
 
 class RubricasServidorRepositoryTest {
@@ -27,12 +26,29 @@ class RubricasServidorRepositoryTest {
     )
 
     private class ApiFalsa(private val rubricas: List<RubricaRemota>, private val falla: Boolean = false) : RubricasApi {
+        var enviada: RubricaRemota? = null
+        var eliminada: Long? = null
+
         override suspend fun listar(): List<RubricaRemota> {
             if (falla) throw IOException("sin red")
             return rubricas
         }
 
         override suspend fun obtener(id: Long): RubricaRemota = rubricas.first { it.id == id }
+
+        override suspend fun crear(rubrica: RubricaRemota): RubricaRemota {
+            enviada = rubrica
+            return rubrica.copy(id = 99)
+        }
+
+        override suspend fun actualizar(id: Long, rubrica: RubricaRemota): RubricaRemota {
+            enviada = rubrica
+            return rubrica.copy(id = id)
+        }
+
+        override suspend fun eliminar(id: Long) {
+            eliminada = id
+        }
     }
 
     @Test
@@ -54,9 +70,33 @@ class RubricasServidorRepositoryTest {
         assertEquals(100, item.criterios.sumOf { it.ponderacion })
     }
 
+    @Test(expected = IOException::class)
+    fun siElServidorNoRespondeLanzaIOException(): Unit = runBlocking {
+        RubricasServidorRepository(ApiFalsa(emptyList(), falla = true)).obtener()
+    }
+
     @Test
-    fun siElServidorNoRespondeDevuelveNulo() = runBlocking {
-        assertNull(RubricasServidorRepository(ApiFalsa(emptyList(), falla = true)).obtener())
+    fun alEditarEnviaLasPonderacionesComoFraccionYConservaElCodigo() = runBlocking {
+        val api = ApiFalsa(listOf(rubricaDeEjemplo))
+        val repository = RubricasServidorRepository(api)
+        val item = RubricasServidorRepository.aItem(rubricaDeEjemplo)
+        val actualizada = repository.actualizar(item.copy(titulo = "Defensa Personal II"))
+        val enviada = api.enviada!!
+        assertEquals("RUB-IF-02", enviada.codigo)
+        assertEquals(4L, enviada.id)
+        assertEquals(listOf(0.70, 0.30), enviada.criterios.map { it.ponderacion })
+        assertEquals(listOf(1, 2), enviada.criterios.map { it.orden })
+        assertEquals("Defensa Personal II", actualizada.titulo)
+    }
+
+    @Test
+    fun crearYEliminarUsanElIdDelServidor() = runBlocking {
+        val api = ApiFalsa(emptyList())
+        val repository = RubricasServidorRepository(api)
+        val creada = repository.crear(RubricasServidorRepository.aItem(rubricaDeEjemplo).copy(remoteId = null))
+        assertEquals(99L, creada.remoteId)
+        repository.eliminar(creada)
+        assertEquals(99L, api.eliminada)
     }
 
     @Test

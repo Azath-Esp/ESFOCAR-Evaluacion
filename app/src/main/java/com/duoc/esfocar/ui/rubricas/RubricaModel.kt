@@ -13,7 +13,10 @@ data class RubricaItem(
     val descripcion: String,
     val categoria: String,
     val tiempoEstimadoMinutos: Int,
-    val criterios: List<CriterioItem> = emptyList()
+    val criterios: List<CriterioItem> = emptyList(),
+    val remoteId: Long? = null,
+    val codigo: String = "",
+    val version: String? = null
 )
 
 object RubricasDemoData {

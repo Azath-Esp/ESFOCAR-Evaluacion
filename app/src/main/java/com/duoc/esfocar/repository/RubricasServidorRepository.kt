@@ -1,5 +1,6 @@
 package com.duoc.esfocar.repository
 
+import com.duoc.esfocar.data.api.CriterioRemoto
 import com.duoc.esfocar.data.api.RubricaRemota
 import com.duoc.esfocar.data.api.RubricasApi
 import com.duoc.esfocar.ui.rubricas.CriterioItem
@@ -7,12 +8,19 @@ import com.duoc.esfocar.ui.rubricas.RubricaItem
 import kotlin.math.roundToInt
 
 class RubricasServidorRepository(private val api: RubricasApi) {
-    suspend fun obtener(): List<RubricaItem>? {
-        return try {
-            api.listar().map(::aItem)
-        } catch (e: Exception) {
-            null
-        }
+
+    suspend fun obtener(): List<RubricaItem> = api.listar().map(::aItem)
+
+    suspend fun crear(rubrica: RubricaItem): RubricaItem = aItem(api.crear(aRemota(rubrica)))
+
+    suspend fun actualizar(rubrica: RubricaItem): RubricaItem {
+        val id = requireNotNull(rubrica.remoteId) { "La rúbrica no existe en el servidor" }
+        return aItem(api.actualizar(id, aRemota(rubrica)))
+    }
+
+    suspend fun eliminar(rubrica: RubricaItem) {
+        val id = requireNotNull(rubrica.remoteId) { "La rúbrica no existe en el servidor" }
+        api.eliminar(id)
     }
 
     companion object {
@@ -30,6 +38,25 @@ class RubricasServidorRepository(private val api: RubricasApi) {
                     nombre = c.descripcion,
                     descripcion = "Ponderación ${(c.ponderacion * 100).roundToInt()}%",
                     ponderacion = (c.ponderacion * 100).roundToInt()
+                )
+            },
+            remoteId = r.id,
+            codigo = r.codigo,
+            version = r.version
+        )
+
+        fun aRemota(r: RubricaItem) = RubricaRemota(
+            id = r.remoteId,
+            codigo = r.codigo,
+            nombre = r.titulo,
+            materia = r.categoria,
+            descripcion = r.descripcion,
+            version = r.version,
+            criterios = r.criterios.mapIndexed { indice, c ->
+                CriterioRemoto(
+                    descripcion = c.nombre,
+                    ponderacion = c.ponderacion / 100.0,
+                    orden = indice + 1
                 )
             }
         )

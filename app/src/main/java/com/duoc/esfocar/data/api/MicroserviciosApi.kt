@@ -57,6 +57,15 @@ interface RubricasApi {
 
     @GET("api/rubricas/{id}")
     suspend fun obtener(@Path("id") id: Long): RubricaRemota
+
+    @POST("api/rubricas")
+    suspend fun crear(@Body rubrica: RubricaRemota): RubricaRemota
+
+    @PUT("api/rubricas/{id}")
+    suspend fun actualizar(@Path("id") id: Long, @Body rubrica: RubricaRemota): RubricaRemota
+
+    @DELETE("api/rubricas/{id}")
+    suspend fun eliminar(@Path("id") id: Long)
 }
 
 object MicroserviciosClient {
