@@ -9,6 +9,7 @@ import androidx.activity.viewModels
 import androidx.lifecycle.lifecycleScope
 import com.duoc.esfocar.ui.home.HomeActivity
 import com.duoc.esfocar.ui.login.LoginScreen
+import com.duoc.esfocar.ui.recuperar.RecuperarContrasenaActivity
 import com.duoc.esfocar.ui.register.RegisterActivity
 import com.duoc.esfocar.ui.theme.AppEsfocar_Grupo15Theme
 import com.duoc.esfocar.viewmodel.LoginViewModel
@@ -33,6 +34,7 @@ class MainActivity : ComponentActivity() {
                                 intent.putExtra(HomeActivity.EXTRA_NOMBRE, usuario.nombre)
                                 intent.putExtra(HomeActivity.EXTRA_CORREO, usuario.correo)
                                 intent.putExtra(HomeActivity.EXTRA_CARGO, usuario.cargo)
+                                intent.putExtra(HomeActivity.EXTRA_SEDE, usuario.sede)
                                 startActivity(intent)
                                 finish()
                             }
@@ -40,6 +42,9 @@ class MainActivity : ComponentActivity() {
                     },
                     onRegisterClick = {
                         startActivity(Intent(this, RegisterActivity::class.java))
+                    },
+                    onRecuperarClick = {
+                        startActivity(Intent(this, RecuperarContrasenaActivity::class.java))
                     }
                 )
             }
