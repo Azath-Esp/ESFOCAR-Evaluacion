@@ -20,15 +20,39 @@ La solución está diseñada con enfoque Offline-First, permitiendo operar con n
 
 ### Funcionalidades Principales:
 * Interfaz Declarativa: Construida con Jetpack Compose y componentes Material Design 3.
-* Autenticación de Instructores: Acceso por correo institucional y contraseña validada.
-* Módulo de Rúbricas: Consulta y selección de pautas e instrumentos oficiales de evaluación.
+* Autenticación: inicio de sesión con correo institucional y contraseña cifrada (SHA-256 con sal), registro de usuarios con rol y sede, recuperación de contraseña y edición de perfil (nombre y sede) guardada en Room.
+* Cuatro roles con privilegios diferenciados (ver tabla de roles más abajo), modelados con una `sealed class Rol` (herencia y polimorfismo).
+* Módulo de Rúbricas: consulta y selección de pautas; el Administrador crea, edita y elimina rúbricas directamente en el microservicio.
 * Calificaciones Estandarizadas: Escala de notas de 1.00 a 7.00 con 2 decimales y truncamiento estricto (sin redondeo).
 * Retroalimentación Pedagógica: Registro de observaciones cualitativas para el estudiante.
 * Persistencia Local: Almacenamiento seguro en base de datos local (SQLite / Room) para trabajo en terreno.
 * Recursos Nativos: Captura de evidencia mediante la cámara del dispositivo y verificación del estado de conexión de red.
 * Microservicios propios (Spring Boot): rúbricas y evaluaciones con base de datos PostgreSQL en Neon (H2 local como respaldo) y CRUD completo.
 * Sincronización: las evaluaciones se guardan primero en el teléfono y se envían al servidor cuando hay red. Se pueden editar (retroalimentación) y eliminar desde la app.
-* API externa (Retrofit): avisos y comunicados institucionales en la pestaña "Avisos".
+* API externa (Retrofit): clima en terreno de la sede del usuario (Open-Meteo) en la pestaña "Clima", con recomendación para evaluar al aire libre.
+* Manejo de errores específico: `IOException` (sin conexión) y `HttpException` (error del servidor) con mensajes visibles en pantalla.
+
+---
+
+## Roles y privilegios
+
+| Permiso | Administrador | Docente | Instructor | Estudiante |
+|---|---|---|---|---|
+| Evaluar aspirantes | Sí | Sí | Sí | No |
+| Editar retroalimentación | Sí | Sí | Sí | No |
+| Eliminar evaluaciones | Sí | Sí | No | No |
+| Subir y eliminar documentos | Sí | Sí | No | No |
+| Crear, editar y eliminar rúbricas | Sí | No | No | No |
+| Ver todas las evaluaciones | Sí | Sí | Sí | Solo las propias |
+
+Cuentas de prueba (se crean solas en la base local):
+
+| Correo | Contraseña | Rol |
+|---|---|---|
+| `admin@esfocar.cl` | `admin123` | Administrador |
+| `docente@esfocar.cl` | `docente123` | Docente |
+| `instructor@esfocar.cl` | `instructor123` | Instructor |
+| `alumno@esfocar.cl` | `alumno123` | Estudiante |
 
 ---
 
@@ -38,7 +62,7 @@ La solución está diseñada con enfoque Offline-First, permitiendo operar con n
 App Android (Compose + MVVM + Room)
    |-- Retrofit --> ms-rubricas       (Spring Boot, puerto 8081, PostgreSQL en Neon (H2 local como respaldo))
    |-- Retrofit --> ms-evaluaciones   (Spring Boot, puerto 8082, PostgreSQL en Neon (H2 local como respaldo))
-   `-- Retrofit --> API externa de comunicados (JSONPlaceholder)
+   `-- Retrofit --> API externa de clima (Open-Meteo)
 ```
 
 El código de la app está en `app/` y el de los microservicios en `backend/`.
@@ -49,12 +73,11 @@ El código de la app está en `app/` y el de los microservicios en `backend/`.
 
 ### API externa (Retrofit)
 
-Base: `https://jsonplaceholder.typicode.com/`
+Base: `https://api.open-meteo.com/` (pública, sin clave)
 
 | Método | Ruta | Uso en la app |
 |---|---|---|
-| GET | `/posts` | Lista de avisos y comunicados |
-| GET | `/posts/{id}` | Detalle de un aviso |
+| GET | `/v1/forecast?latitude=&longitude=&current=...&daily=...` | Clima actual y pronóstico de 3 días de la sede del usuario (pestaña "Clima") |
 
 ### Microservicio de rúbricas (`ms-rubricas`, puerto 8081)
 
@@ -62,9 +85,9 @@ Base: `https://jsonplaceholder.typicode.com/`
 |---|---|---|
 | GET | `/api/rubricas` | Lista las rúbricas activas con sus criterios (la app las muestra en "Rúbricas") |
 | GET | `/api/rubricas/{id}` | Obtiene una rúbrica |
-| POST | `/api/rubricas` | Crea una rúbrica (las ponderaciones deben sumar 1.0) |
-| PUT | `/api/rubricas/{id}` | Actualiza una rúbrica |
-| DELETE | `/api/rubricas/{id}` | Elimina una rúbrica |
+| POST | `/api/rubricas` | Crea una rúbrica (las ponderaciones deben sumar 1.0). Desde la app: Administrador, botón "Nueva rúbrica" |
+| PUT | `/api/rubricas/{id}` | Actualiza una rúbrica. Desde la app: Administrador, botón "Editar" |
+| DELETE | `/api/rubricas/{id}` | Elimina una rúbrica. Desde la app: Administrador, ícono de papelera |
 
 ### Microservicio de evaluaciones (`ms-evaluaciones`, puerto 8082)
 
@@ -114,7 +137,7 @@ Requisitos: JDK 21, Android Studio con SDK 37 y un emulador (API 26+) o un telé
    ```
 3. Abrir la carpeta raíz en Android Studio y esperar la sincronización de Gradle.
 4. Ejecutar la app con Run 'app'. En el emulador la app llega al computador por `10.0.2.2` (ver `ServidorConfig.kt`); en un teléfono físico hay que cambiar esa IP por la del computador en la red WiFi.
-5. Ingresar con una cuenta de prueba, por ejemplo `instructor@esfocar.cl`.
+5. Ingresar con una cuenta de prueba (ver tabla de roles), por ejemplo `admin@esfocar.cl` / `admin123`.
 
 La app funciona sin los microservicios (modo terreno): guarda todo en el teléfono y sincroniza después.
 
@@ -123,7 +146,16 @@ La app funciona sin los microservicios (modo terreno): guarda todo en el teléfo
 ```bash
 ./gradlew :app:testDebugUnitTest :app:createDebugUnitTestCoverageReport   # app (reporte en app/build/reports/coverage)
 cd backend && ./gradlew test                                              # microservicios (reporte JaCoCo en build/reports/jacoco)
+./gradlew :app:connectedDebugAndroidTest                                  # pruebas instrumentadas (con emulador abierto)
 ```
+
+| Conjunto | Cantidad | Resultado |
+|---|---|---|
+| Pruebas unitarias de la app (`app/src/test`) | 115 | todas pasan |
+| Pruebas instrumentadas: Room y pantallas Compose (`app/src/androidTest`) | 26 | todas pasan |
+| Pruebas de los microservicios (`backend/ms-*/src/test`) | 30 | todas pasan |
+
+Cobertura de líneas de las pruebas unitarias: `viewmodel` 89 %, `repository` 97 %.
 
 ---
 
@@ -142,7 +174,11 @@ Captura de la verificación de la firma (`apksigner verify`) y de la llave: ver 
 * Documentación técnica en PDF: [`docs/Documentacion_ESFOCAR.pdf`](docs/Documentacion_ESFOCAR.pdf). Incluye arquitectura, endpoints, pruebas con su cobertura, la verificación del APK firmado y de la llave, y los pasos para ejecutar.
 * Capturas de la app en [`docs/capturas`](docs/capturas):
 
-| Inicio de sesión | Inicio | Rúbricas | Evaluación | API externa |
+| Inicio de sesión | Inicio | Rúbricas (Administrador) | Evaluación | API externa: clima |
 |---|---|---|---|---|
-| ![](docs/capturas/01-login.png) | ![](docs/capturas/02-inicio.png) | ![](docs/capturas/03-rubricas.png) | ![](docs/capturas/05-formulario-evaluacion.png) | ![](docs/capturas/04-api-externa-avisos.png) |
+| ![](docs/capturas/01-login.png) | ![](docs/capturas/02-inicio.png) | ![](docs/capturas/03-rubricas.png) | ![](docs/capturas/05-formulario-evaluacion.png) | ![](docs/capturas/04-api-externa-clima.png) |
+
+| Nueva rúbrica | Perfil | Recuperar contraseña | Registro con rol y sede |
+|---|---|---|---|
+| ![](docs/capturas/06-formulario-rubrica.png) | ![](docs/capturas/07-perfil.png) | ![](docs/capturas/08-recuperar-contrasena.png) | ![](docs/capturas/09-registro-roles-sede.png) |
 
