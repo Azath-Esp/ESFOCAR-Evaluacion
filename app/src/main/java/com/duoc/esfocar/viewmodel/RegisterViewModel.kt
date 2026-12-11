@@ -8,6 +8,8 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.duoc.esfocar.data.EsfocarDatabase
+import com.duoc.esfocar.model.Rol
+import com.duoc.esfocar.model.Sede
 import com.duoc.esfocar.model.Usuario
 import com.duoc.esfocar.repository.UsuarioRepository
 
@@ -23,11 +25,13 @@ class RegisterViewModel(private val repository: UsuarioRepository) : ViewModel()
         private set
     var confirmarContrasena by mutableStateOf("")
         private set
-    var cargoSeleccionado by mutableStateOf("Docente")
+    var cargoSeleccionado by mutableStateOf(Rol.Docente.nombre)
+        private set
+    var sede by mutableStateOf(Sede.SANTIAGO.nombre)
         private set
 
-    val esInstructor: Boolean
-        get() = cargoSeleccionado == "Instructor"
+    val rolSeleccionado: Rol
+        get() = Rol.desdeNombre(cargoSeleccionado)
 
     var errorNombre by mutableStateOf<String?>(null)
         private set
@@ -81,24 +85,12 @@ class RegisterViewModel(private val repository: UsuarioRepository) : ViewModel()
         errorConfirmacion = if (valor.isEmpty()) null else ValidadorRegistro.validarConfirmacion(contrasena, valor)
     }
 
-    fun onTipoCargoChange(valor: Boolean) {
-        cargoSeleccionado = if (valor) "Instructor" else "Docente"
-    }
-
-    fun seleccionarDocente() {
-        cargoSeleccionado = "Docente"
-    }
-
-    fun seleccionarInstructor() {
-        cargoSeleccionado = "Instructor"
-    }
-
-    fun seleccionarEstudiante() {
-        cargoSeleccionado = "Estudiante"
-    }
-
     fun seleccionarRol(rol: String) {
-        cargoSeleccionado = rol
+        cargoSeleccionado = Rol.desdeNombre(rol).nombre
+    }
+
+    fun onSedeChange(valor: String) {
+        sede = Sede.desdeNombre(valor).nombre
     }
 
     suspend fun registrar(): Usuario? {
@@ -122,7 +114,8 @@ class RegisterViewModel(private val repository: UsuarioRepository) : ViewModel()
             val usuario = Usuario(
                 correo = correo.trim().lowercase(),
                 nombre = "${nombre.trim()} ${apellido.trim()}",
-                cargo = cargo
+                cargo = cargo,
+                sede = sede
             )
             repository.registrarUsuario(usuario, contrasena)
             return usuario

@@ -36,9 +36,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Article
 import androidx.compose.material.icons.automirrored.filled.Assignment
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
+import androidx.compose.material.icons.automirrored.filled.Article
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Description
@@ -53,7 +53,19 @@ import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material.icons.filled.WifiOff
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Schedule
-import com.duoc.esfocar.ui.comunicados.ComunicadosScreen
+import com.duoc.esfocar.ui.clima.ClimaScreen
+import com.duoc.esfocar.ui.componentes.SelectorSede
+import com.duoc.esfocar.model.Rol
+import com.duoc.esfocar.model.Sede
+import com.duoc.esfocar.model.Usuario
+import com.duoc.esfocar.data.UsuarioDaoEnMemoria
+import com.duoc.esfocar.repository.UsuarioRepository
+import com.duoc.esfocar.viewmodel.ClimaViewModel
+import com.duoc.esfocar.viewmodel.PerfilViewModel
+import androidx.lifecycle.lifecycleScope
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.material.icons.filled.Cloud
+import kotlinx.coroutines.launch
 import com.duoc.esfocar.ui.theme.Aprobado
 import com.duoc.esfocar.ui.theme.Pendiente
 import androidx.compose.material3.AlertDialog
@@ -111,10 +123,13 @@ class HomeActivity : ComponentActivity() {
         const val EXTRA_NOMBRE = "nombre"
         const val EXTRA_CORREO = "correo"
         const val EXTRA_CARGO = "cargo"
+        const val EXTRA_SEDE = "sede"
     }
 
     private val evaluacionesViewModel: EvaluacionesViewModel by viewModels()
     private val documentosViewModel: DocumentosViewModel by viewModels()
+    private val perfilViewModel: PerfilViewModel by viewModels { PerfilViewModel.Factory }
+    private val climaViewModel: ClimaViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -123,6 +138,12 @@ class HomeActivity : ComponentActivity() {
         val nombre = intent.getStringExtra(EXTRA_NOMBRE).orEmpty()
         val correo = intent.getStringExtra(EXTRA_CORREO).orEmpty()
         val cargo = intent.getStringExtra(EXTRA_CARGO).orEmpty().ifBlank { "Docente" }
+        val sede = intent.getStringExtra(EXTRA_SEDE).orEmpty().ifBlank { Sede.SANTIAGO.nombre }
+
+        if (perfilViewModel.usuario == null) {
+            perfilViewModel.mostrar(Usuario(correo, nombre, cargo, sede))
+        }
+        lifecycleScope.launch { perfilViewModel.cargar(correo) }
 
         setContent {
             val evaluaciones by evaluacionesViewModel.evaluaciones.collectAsState(initial = emptyList())
@@ -138,9 +159,9 @@ class HomeActivity : ComponentActivity() {
 
             AppEsfocar_Grupo15Theme {
                 HomeScreen(
-                    nombre = nombre,
+                    perfilViewModel = perfilViewModel,
+                    climaViewModel = climaViewModel,
                     correo = correo,
-                    cargo = cargo,
                     evaluaciones = evaluaciones,
                     hayConexion = hayConexion,
                     documentos = documentos,
@@ -176,16 +197,16 @@ class HomeActivity : ComponentActivity() {
 enum class HomeTab(val titulo: String, val icon: ImageVector) {
     EVALUACIONES("Evaluaciones", Icons.AutoMirrored.Filled.Assignment),
     DOCUMENTOS("Documentos", Icons.Filled.Description),
-    COMUNICADOS("Avisos", Icons.AutoMirrored.Filled.Article),
+    CLIMA("Clima", Icons.Filled.Cloud),
     PERFIL("Perfil", Icons.Filled.Person)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
-    nombre: String = "",
+    perfilViewModel: PerfilViewModel,
+    climaViewModel: ClimaViewModel? = null,
     correo: String = "",
-    cargo: String = "Docente",
     evaluaciones: List<EvaluacionEntity> = emptyList(),
     hayConexion: Boolean = true,
     documentos: List<DocumentoEntity> = emptyList(),
@@ -201,9 +222,9 @@ fun HomeScreen(
     val context = LocalContext.current
     var tabSeleccionada by rememberSaveable { mutableStateOf(HomeTab.EVALUACIONES) }
     var menuDesplegado by remember { mutableStateOf(false) }
-    var nombreUsuario by rememberSaveable { mutableStateOf(if (nombre.isNotBlank()) nombre else "Docente") }
-    var sedeUsuario by rememberSaveable { mutableStateOf("Santiago") }
-    var cargoUsuario by rememberSaveable { mutableStateOf(if (cargo.isNotBlank()) cargo else "Docente") }
+    val rol = perfilViewModel.rol
+    val nombreUsuario = perfilViewModel.usuario?.nombre.orEmpty()
+    val sedeUsuario = perfilViewModel.usuario?.sede ?: Sede.SANTIAGO.nombre
 
     val launcherDocumento = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
@@ -291,10 +312,12 @@ fun HomeScreen(
             }
         },
         floatingActionButton = {
-            if (tabSeleccionada == HomeTab.EVALUACIONES && cargoUsuario != "Estudiante") {
+            if (tabSeleccionada == HomeTab.EVALUACIONES && rol.puedeEvaluar) {
                 FloatingActionButton(
                     onClick = {
-                        context.startActivity(Intent(context, RubricasActivity::class.java))
+                        val intent = Intent(context, RubricasActivity::class.java)
+                        intent.putExtra(RubricasActivity.EXTRA_ROL, rol.nombre)
+                        context.startActivity(intent)
                     },
                     containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary
@@ -317,8 +340,8 @@ fun HomeScreen(
                 when (pestana) {
                     HomeTab.EVALUACIONES -> TabEvaluaciones(
                         nombre = nombreUsuario,
-                        cargo = cargoUsuario,
-                        evaluaciones = if (cargoUsuario.equals("Estudiante", ignoreCase = true)) {
+                        cargo = rol.nombre,
+                        evaluaciones = if (!rol.veTodasLasEvaluaciones) {
                             evaluaciones.filter {
                                 it.aspirante.contains(nombreUsuario, ignoreCase = true) ||
                                         nombreUsuario.contains(it.aspirante, ignoreCase = true)
@@ -329,8 +352,8 @@ fun HomeScreen(
                         hayConexion = hayConexion,
                         sincronizando = sincronizando,
                         onSincronizar = onSincronizar,
-                        onEditar = if (cargoUsuario.equals("Estudiante", ignoreCase = true)) null else onEditarEvaluacion,
-                        onEliminar = if (cargoUsuario.equals("Estudiante", ignoreCase = true)) null else onEliminarEvaluacion,
+                        onEditar = if (rol.puedeEditarEvaluaciones) onEditarEvaluacion else null,
+                        onEliminar = if (rol.puedeEliminarEvaluaciones) onEliminarEvaluacion else null,
                         onEvaluacionClick = { evaluacion ->
                             val intent = Intent(context, FichaAspiranteActivity::class.java)
                             intent.putExtra(FichaAspiranteActivity.EXTRA_ASPIRANTE, evaluacion.aspirante)
@@ -339,25 +362,19 @@ fun HomeScreen(
                     )
                     HomeTab.DOCUMENTOS -> TabDocumentos(
                         documentos = documentos,
-                        esEstudiante = cargoUsuario.equals("Estudiante", ignoreCase = true),
+                        soloLectura = !rol.puedeSubirDocumentos,
                         onCargarClick = {
                             launcherDocumento.launch(AlmacenDocumentos.TIPOS_PERMITIDOS)
                         },
                         onVisualizarClick = onVisualizarDocumento,
                         onEliminarClick = onEliminarDocumento
                     )
-                    HomeTab.COMUNICADOS -> ComunicadosScreen()
+                    HomeTab.CLIMA -> if (climaViewModel != null) {
+                        ClimaScreen(viewModel = climaViewModel, sede = sedeUsuario)
+                    }
                     HomeTab.PERFIL -> TabPerfil(
-                        nombre = nombreUsuario,
+                        perfilViewModel = perfilViewModel,
                         correo = correo,
-                        sede = sedeUsuario,
-                        cargo = cargoUsuario,
-                        onGuardarPerfil = { nuevoNombre, nuevaSede, nuevoCargo ->
-                            nombreUsuario = nuevoNombre
-                            sedeUsuario = nuevaSede
-                            cargoUsuario = nuevoCargo
-                            Toast.makeText(context, "Datos de usuario actualizados correctamente", Toast.LENGTH_SHORT).show()
-                        },
                         onCerrarSesion = onCerrarSesion
                     )
                 }
@@ -638,7 +655,7 @@ fun TarjetaEvaluacion(
 @Composable
 fun TabDocumentos(
     documentos: List<DocumentoEntity>,
-    esEstudiante: Boolean = false,
+    soloLectura: Boolean = false,
     onCargarClick: () -> Unit,
     onVisualizarClick: (DocumentoEntity) -> Unit,
     onEliminarClick: (DocumentoEntity) -> Unit
@@ -673,11 +690,11 @@ fun TabDocumentos(
                 }
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
-                    text = if (esEstudiante) "Revisa las pautas de evaluación y manuales institucionales en formato PDF o Word." else "Carga pautas de evaluación y manuales institucionales en formato PDF o Word.",
+                    text = if (soloLectura) "Revisa las pautas de evaluación y manuales institucionales en formato PDF o Word." else "Carga pautas de evaluación y manuales institucionales en formato PDF o Word.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSecondaryContainer
                 )
-                if (!esEstudiante) {
+                if (!soloLectura) {
                     Spacer(modifier = Modifier.height(12.dp))
                     Button(
                         onClick = onCargarClick,
@@ -755,7 +772,7 @@ fun TabDocumentos(
                                     tint = MaterialTheme.colorScheme.primary
                                 )
                             }
-                            if (!esEstudiante) {
+                            if (!soloLectura) {
                                 IconButton(onClick = { onEliminarClick(doc) }) {
                                     Icon(
                                         imageVector = Icons.Filled.Delete,
@@ -774,16 +791,10 @@ fun TabDocumentos(
 
 @Composable
 fun EditarPerfilDialog(
-    nombreActual: String,
-    sedeActual: String,
-    cargoActual: String,
+    perfilViewModel: PerfilViewModel,
     onDismissRequest: () -> Unit,
-    onConfirmarEdicion: (nombre: String, sede: String, cargo: String) -> Unit
+    onGuardar: () -> Unit
 ) {
-    var nombre by rememberSaveable { mutableStateOf(nombreActual) }
-    var sede by rememberSaveable { mutableStateOf(sedeActual) }
-    var cargo by rememberSaveable { mutableStateOf(cargoActual) }
-
     AlertDialog(
         onDismissRequest = onDismissRequest,
         title = {
@@ -797,36 +808,29 @@ fun EditarPerfilDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
-                    value = nombre,
-                    onValueChange = { nombre = it },
-                    label = { Text("Nombre") },
+                    value = perfilViewModel.nombre,
+                    onValueChange = { perfilViewModel.onNombreChange(it) },
+                    label = { Text("Nombre completo") },
+                    leadingIcon = { Icon(Icons.Filled.Person, contentDescription = null) },
+                    isError = perfilViewModel.errorNombre != null,
+                    supportingText = perfilViewModel.errorNombre?.let { { Text(it) } },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
-                OutlinedTextField(
-                    value = cargo,
-                    onValueChange = { cargo = it },
-                    label = { Text("Rol") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
+                SelectorSede(
+                    sede = perfilViewModel.sede,
+                    onSedeChange = { perfilViewModel.onSedeChange(it) },
+                    error = perfilViewModel.errorSede
                 )
-                OutlinedTextField(
-                    value = sede,
-                    onValueChange = { sede = it },
-                    label = { Text("Sede") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
+                Text(
+                    text = "Rol: ${perfilViewModel.rol.nombre} (lo asigna la institución, no se puede cambiar)",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         },
         confirmButton = {
-            Button(
-                onClick = {
-                    if (nombre.isNotBlank() && sede.isNotBlank() && cargo.isNotBlank()) {
-                        onConfirmarEdicion(nombre.trim(), sede.trim(), cargo.trim())
-                    }
-                }
-            ) {
+            Button(onClick = onGuardar) {
                 Text("Guardar")
             }
         },
@@ -840,24 +844,27 @@ fun EditarPerfilDialog(
 
 @Composable
 fun TabPerfil(
-    nombre: String,
+    perfilViewModel: PerfilViewModel,
     correo: String,
-    sede: String,
-    cargo: String,
-    onGuardarPerfil: (nombre: String, sede: String, cargo: String) -> Unit,
     onCerrarSesion: () -> Unit
 ) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var mostrarDialogoEditar by rememberSaveable { mutableStateOf(false) }
+    val usuario = perfilViewModel.usuario
+    val rol = perfilViewModel.rol
 
     if (mostrarDialogoEditar) {
         EditarPerfilDialog(
-            nombreActual = nombre,
-            sedeActual = sede,
-            cargoActual = cargo,
+            perfilViewModel = perfilViewModel,
             onDismissRequest = { mostrarDialogoEditar = false },
-            onConfirmarEdicion = { nuevoNombre, nuevaSede, nuevoCargo ->
-                mostrarDialogoEditar = false
-                onGuardarPerfil(nuevoNombre, nuevaSede, nuevoCargo)
+            onGuardar = {
+                scope.launch {
+                    if (perfilViewModel.guardar()) {
+                        mostrarDialogoEditar = false
+                        Toast.makeText(context, "Perfil guardado en el teléfono", Toast.LENGTH_SHORT).show()
+                    }
+                }
             }
         )
     }
@@ -890,14 +897,14 @@ fun TabPerfil(
         Spacer(modifier = Modifier.height(16.dp))
 
         Text(
-            text = if (nombre.isNotEmpty()) nombre else "Docente",
+            text = usuario?.nombre.orEmpty(),
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.primary
         )
 
         Text(
-            text = if (correo.isNotEmpty()) correo else "docente@esfocar.cl",
+            text = correo,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -921,11 +928,17 @@ fun TabPerfil(
                     style = MaterialTheme.typography.bodyMedium
                 )
                 Text(
-                    text = "Rol: $cargo",
-                    style = MaterialTheme.typography.bodyMedium
+                    text = "Rol: ${rol.nombre}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold
                 )
                 Text(
-                    text = "Sede: $sede",
+                    text = rol.descripcion(),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    text = "Sede: ${usuario?.sede.orEmpty()}",
                     style = MaterialTheme.typography.bodyMedium
                 )
             }
@@ -934,7 +947,10 @@ fun TabPerfil(
         Spacer(modifier = Modifier.height(24.dp))
 
         Button(
-            onClick = { mostrarDialogoEditar = true },
+            onClick = {
+                perfilViewModel.empezarEdicion()
+                mostrarDialogoEditar = true
+            },
             modifier = Modifier
                 .fillMaxWidth()
                 .height(48.dp),
@@ -980,9 +996,10 @@ fun TabPerfil(
 fun HomeScreenPreview() {
     AppEsfocar_Grupo15Theme(darkTheme = false) {
         HomeScreen(
-            nombre = "Instructor Demo",
-            correo = "instructor@esfocar.cl",
-            cargo = "Instructor"
+            perfilViewModel = PerfilViewModel(UsuarioRepository(UsuarioDaoEnMemoria())).apply {
+                mostrar(Usuario("instructor@esfocar.cl", "Instructor Demo", "Instructor"))
+            },
+            correo = "instructor@esfocar.cl"
         )
     }
 }

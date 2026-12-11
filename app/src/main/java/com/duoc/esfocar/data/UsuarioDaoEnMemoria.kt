@@ -9,6 +9,13 @@ class UsuarioDaoEnMemoria : UsuarioDao {
         usuarios[usuario.correo.lowercase()] = usuario
     }
 
+    override suspend fun actualizar(usuario: UsuarioEntity): Int {
+        val correo = usuario.correo.lowercase()
+        if (correo !in usuarios) return 0
+        usuarios[correo] = usuario
+        return 1
+    }
+
     override suspend fun buscarPorCorreo(correo: String): UsuarioEntity? {
         return usuarios[correo.lowercase()]
     }

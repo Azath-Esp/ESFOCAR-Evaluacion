@@ -10,6 +10,7 @@ data class CuentaDemo(
 object UsuariosDemo {
 
     private val cuentas = listOf(
+        CuentaDemo("admin@esfocar.cl", "Administrador Demo", "admin123", "Administrador"),
         CuentaDemo("instructor@esfocar.cl", "Instructor Demo", "instructor123", "Instructor"),
         CuentaDemo("docente@esfocar.cl", "Docente Demo", "docente123", "Docente"),
         CuentaDemo("evaluador@duocuc.cl", "Evaluador Demo", "evaluador123", "Docente"),

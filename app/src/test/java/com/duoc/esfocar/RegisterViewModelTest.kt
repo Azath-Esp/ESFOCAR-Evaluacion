@@ -1,6 +1,7 @@
 package com.duoc.esfocar
 
 import com.duoc.esfocar.data.UsuarioDaoEnMemoria
+import com.duoc.esfocar.model.Rol
 import com.duoc.esfocar.repository.UsuarioRepository
 import com.duoc.esfocar.viewmodel.LoginViewModel
 import com.duoc.esfocar.viewmodel.RegisterViewModel
@@ -47,8 +48,8 @@ class RegisterViewModelTest {
     fun registraInstructorCuandoSeSeleccionaElRol() = runBlocking {
         val registro = RegisterViewModel(repository)
         completarFormulario(registro, "manuel.perez@esfocar.cl")
-        registro.seleccionarInstructor()
-        assertTrue(registro.esInstructor)
+        registro.seleccionarRol("Instructor")
+        assertEquals(Rol.Instructor, registro.rolSeleccionado)
         val usuario = registro.registrar()
         assertNotNull(usuario)
         assertEquals("Instructor", usuario!!.cargo)
@@ -65,7 +66,7 @@ class RegisterViewModelTest {
     fun registraEstudianteCuandoSeSeleccionaElRol() = runBlocking {
         val registro = RegisterViewModel(repository)
         completarFormulario(registro, "aspirante.soto@esfocar.cl")
-        registro.seleccionarEstudiante()
+        registro.seleccionarRol("Estudiante")
         assertEquals("Estudiante", registro.cargoSeleccionado)
         val usuario = registro.registrar()
         assertNotNull(usuario)
@@ -103,5 +104,25 @@ class RegisterViewModelTest {
         completarFormulario(registro, "profe@duocuc.cl")
         assertFalse(registro.botonHabilitado)
         assertNull(registro.registrar())
+    }
+
+    @Test
+    fun registraAdministradorConSuSede() = runBlocking {
+        val registro = RegisterViewModel(repository)
+        completarFormulario(registro, "jefa.rubricas@esfocar.cl")
+        registro.seleccionarRol("Administrador")
+        registro.onSedeChange("Temuco")
+        val usuario = registro.registrar()
+        assertNotNull(usuario)
+        assertEquals(Rol.Administrador, usuario!!.rol)
+        assertEquals("Temuco", usuario.sede)
+        assertEquals("Temuco", repository.obtenerUsuario("jefa.rubricas@esfocar.cl")!!.sede)
+    }
+
+    @Test
+    fun unRolDesconocidoQuedaComoDocente() {
+        val registro = RegisterViewModel(repository)
+        registro.seleccionarRol("Hacker")
+        assertEquals(Rol.Docente, registro.rolSeleccionado)
     }
 }

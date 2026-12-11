@@ -46,6 +46,21 @@ class UsuarioDaoTest {
     }
 
     @Test
+    fun laCuentaAdministradorSeCreaConSedeEnUnaBaseNueva() = runBlocking {
+        val admin = repository.buscarUsuario("admin@esfocar.cl", "admin123")
+        assertEquals("Administrador", admin?.cargo)
+        assertEquals("Santiago", admin?.sede)
+    }
+
+    @Test
+    fun cambiaLaContrasenaYConservaElPerfil() = runBlocking {
+        assertTrue(repository.actualizarPerfil("docente@esfocar.cl", "Docente Demo", "Temuco"))
+        assertTrue(repository.cambiarContrasena("docente@esfocar.cl", "nueva2027"))
+        assertNull(repository.buscarUsuario("docente@esfocar.cl", "docente123"))
+        assertEquals("Temuco", repository.buscarUsuario("docente@esfocar.cl", "nueva2027")?.sede)
+    }
+
+    @Test
     fun registraYEncuentraSinImportarMayusculas() = runBlocking {
         repository.registrarUsuario(Usuario("camila.soto@esfocar.cl", "Camila Soto"), "clave2026")
         assertTrue(repository.existeCorreo("Camila.Soto@esfocar.cl"))

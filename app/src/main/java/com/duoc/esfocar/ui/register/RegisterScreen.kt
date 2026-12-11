@@ -23,6 +23,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.layout.imePadding
+import com.duoc.esfocar.model.Rol
+import com.duoc.esfocar.ui.componentes.SelectorSede
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Badge
@@ -68,8 +71,9 @@ fun RegisterScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(24.dp)
-                .verticalScroll(rememberScrollState()),
+                .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
@@ -222,17 +226,17 @@ fun RegisterScreen(
                         fontWeight = FontWeight.Medium
                     )
 
+                    Rol.todos.map { it.nombre }.chunked(2).forEach { fila ->
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 4.dp)
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        listOf("Docente", "Instructor", "Estudiante").forEach { rol ->
+                        fila.forEach { rol ->
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.clickable { viewModel.seleccionarRol(rol) }
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clickable { viewModel.seleccionarRol(rol) }
                             ) {
                                 RadioButton(
                                     selected = viewModel.cargoSeleccionado == rol,
@@ -251,6 +255,12 @@ fun RegisterScreen(
                             }
                         }
                     }
+                    }
+
+                    SelectorSede(
+                        sede = viewModel.sede,
+                        onSedeChange = { viewModel.onSedeChange(it) }
+                    )
 
                     viewModel.errorRegistro?.let {
                         Text(

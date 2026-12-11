@@ -9,7 +9,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [EvaluacionEntity::class, UsuarioEntity::class, DocumentoEntity::class],
-    version = 5,
+    version = 6,
     exportSchema = false
 )
 abstract class EsfocarDatabase : RoomDatabase() {
@@ -62,12 +62,18 @@ abstract class EsfocarDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRACION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `usuarios` ADD COLUMN `sede` TEXT NOT NULL DEFAULT 'Santiago'")
+            }
+        }
+
         val CUENTAS_DEMO = object : RoomDatabase.Callback() {
             override fun onOpen(db: SupportSQLiteDatabase) {
                 UsuariosDemo.entidades().forEach { usuario ->
                     db.execSQL(
-                        "INSERT OR IGNORE INTO usuarios (correo, nombre, cargo, hashContrasena, sal) VALUES (?, ?, ?, ?, ?)",
-                        arrayOf(usuario.correo, usuario.nombre, usuario.cargo, usuario.hashContrasena, usuario.sal)
+                        "INSERT OR IGNORE INTO usuarios (correo, nombre, cargo, hashContrasena, sal, sede) VALUES (?, ?, ?, ?, ?, ?)",
+                        arrayOf(usuario.correo, usuario.nombre, usuario.cargo, usuario.hashContrasena, usuario.sal, usuario.sede)
                     )
                 }
                 db.execSQL(
@@ -84,7 +90,7 @@ abstract class EsfocarDatabase : RoomDatabase() {
                     EsfocarDatabase::class.java,
                     "esfocar.db"
                 )
-                    .addMigrations(MIGRACION_1_2, MIGRACION_2_3, MIGRACION_3_4, MIGRACION_4_5)
+                    .addMigrations(MIGRACION_1_2, MIGRACION_2_3, MIGRACION_3_4, MIGRACION_4_5, MIGRACION_5_6)
                     .addCallback(CUENTAS_DEMO)
                     .build()
                     .also { instancia = it }
