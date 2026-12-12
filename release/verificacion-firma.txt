@@ -4,19 +4,18 @@ Verified using v1 scheme (JAR signing): false
 Verified using v2 scheme (APK Signature Scheme v2): true
 Verified using v3 scheme (APK Signature Scheme v3): false
 Verified using v3.1 scheme (APK Signature Scheme v3.1): false
-Verified using v3.2 scheme (APK Signature Scheme v3.2): false
 Verified using v4 scheme (APK Signature Scheme v4): false
 Verified for SourceStamp: false
 Number of signers: 1
-V2 Signer: certificate DN: CN=ESFOCAR Grupo 15, OU=DSY1105, O=Duoc UC, L=Santiago, C=CL
-V2 Signer: certificate SHA-256 digest: 582c7c4d054834fcdf4e66c75098c1d6499cc73c5213b402994295c2bb7b2efe
-V2 Signer: certificate SHA-1 digest: 69c5f951f2bee79e96eaf6d048e9519488829e38
-V2 Signer: certificate MD5 digest: cbd2a2a9dfbd5a6b38703eddc3624b4b
-V2 Signer: key algorithm: RSA
-V2 Signer: key size (bits): 2048
-V2 Signer: public key SHA-256 digest: 8b4ced05d1c57f26a2601ad2f743bca0b691391e7093d5620a8552098933546c
-V2 Signer: public key SHA-1 digest: 084b9b3b70523c2be5482563123f1f867b25eb0a
-V2 Signer: public key MD5 digest: 15faf97f57b65a1f9e1ed15c4bd4180a
+Signer #1 certificate DN: CN=ESFOCAR Grupo 15, OU=DSY1105, O=Duoc UC, L=Santiago, C=CL
+Signer #1 certificate SHA-256 digest: 582c7c4d054834fcdf4e66c75098c1d6499cc73c5213b402994295c2bb7b2efe
+Signer #1 certificate SHA-1 digest: 69c5f951f2bee79e96eaf6d048e9519488829e38
+Signer #1 certificate MD5 digest: cbd2a2a9dfbd5a6b38703eddc3624b4b
+Signer #1 key algorithm: RSA
+Signer #1 key size (bits): 2048
+Signer #1 public key SHA-256 digest: 8b4ced05d1c57f26a2601ad2f743bca0b691391e7093d5620a8552098933546c
+Signer #1 public key SHA-1 digest: 084b9b3b70523c2be5482563123f1f867b25eb0a
+Signer #1 public key MD5 digest: 15faf97f57b65a1f9e1ed15c4bd4180a
 
 == keytool -list -v -keystore app/esfocar-release.jks
 Keystore type: PKCS12

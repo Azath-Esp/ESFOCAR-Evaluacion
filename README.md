@@ -155,7 +155,7 @@ cd backend && ./gradlew test                                              # micr
 | Pruebas instrumentadas: Room y pantallas Compose (`app/src/androidTest`) | 26 | todas pasan |
 | Pruebas de los microservicios (`backend/ms-*/src/test`) | 30 | todas pasan |
 
-Cobertura de líneas de las pruebas unitarias: `viewmodel` 89 %, `repository` 97 %.
+Cobertura de líneas de las pruebas unitarias: `viewmodel` 90 %, `repository` 97 %, `data/api` 79 %.
 
 ---
 
@@ -178,7 +178,7 @@ Captura de la verificación de la firma (`apksigner verify`) y de la llave: ver 
 |---|---|---|---|---|
 | ![](docs/capturas/01-login.png) | ![](docs/capturas/02-inicio.png) | ![](docs/capturas/03-rubricas.png) | ![](docs/capturas/05-formulario-evaluacion.png) | ![](docs/capturas/04-api-externa-clima.png) |
 
-| Nueva rúbrica | Perfil | Recuperar contraseña | Registro con rol y sede |
-|---|---|---|---|
-| ![](docs/capturas/06-formulario-rubrica.png) | ![](docs/capturas/07-perfil.png) | ![](docs/capturas/08-recuperar-contrasena.png) | ![](docs/capturas/09-registro-roles-sede.png) |
+| Nueva rúbrica | Perfil | Recuperar contraseña | Código por notificación | Registro con rol y sede |
+|---|---|---|---|---|
+| ![](docs/capturas/06-formulario-rubrica.png) | ![](docs/capturas/07-perfil.png) | ![](docs/capturas/08-recuperar-contrasena.png) | ![](docs/capturas/10-codigo-notificacion.png) | ![](docs/capturas/09-registro-roles-sede.png) |
 
