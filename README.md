@@ -1,8 +1,8 @@
-# Sistema de Registro y Evaluación Práctica — Escuela de Formación (Caso 006D)
+# ESFOCAR Evalúa: registro y evaluación práctica en terreno (Caso 006D)
 
 Aplicación móvil nativa en Android desarrollada con Jetpack Compose y arquitectura MVVM para la digitalización, estandarización y registro de evaluaciones prácticas en terreno para docentes e instructores de sección.
 
-Proyecto académico desarrollado para la asignatura Desarrollo de Aplicaciones Móviles (DSY1105) — Duoc UC.
+Proyecto académico desarrollado para la asignatura Desarrollo de Aplicaciones Móviles (DSY1105) de Duoc UC.
 
 ---
 
@@ -20,17 +20,17 @@ La solución está diseñada con enfoque Offline-First, permitiendo operar con n
 
 ### Funcionalidades Principales:
 * Interfaz Declarativa: Construida con Jetpack Compose y componentes Material Design 3.
-* Autenticación: inicio de sesión con correo institucional y contraseña cifrada (SHA-256 con sal), registro de usuarios con rol y sede, recuperación de contraseña y edición de perfil (nombre y sede) guardada en Room.
+* Autenticación: inicio de sesión con correo institucional y contraseña cifrada (SHA-256 con sal), registro de usuarios con rol y sede, recuperación de contraseña con código de verificación de 6 dígitos (vence en 10 minutos, 3 intentos) y edición de perfil (nombre y sede) guardada en Room.
 * Cuatro roles con privilegios diferenciados (ver tabla de roles más abajo), modelados con una `sealed class Rol` (herencia y polimorfismo).
 * Módulo de Rúbricas: consulta y selección de pautas; el Administrador crea, edita y elimina rúbricas directamente en el microservicio.
 * Calificaciones Estandarizadas: Escala de notas de 1.00 a 7.00 con 2 decimales y truncamiento estricto (sin redondeo).
 * Retroalimentación Pedagógica: Registro de observaciones cualitativas para el estudiante.
 * Persistencia Local: Almacenamiento seguro en base de datos local (SQLite / Room) para trabajo en terreno.
-* Recursos Nativos: Captura de evidencia mediante la cámara del dispositivo y verificación del estado de conexión de red.
+* Recursos Nativos: cámara para la evidencia fotográfica, selector de documentos del sistema, notificaciones del teléfono para el código de recuperación (con permiso `POST_NOTIFICATIONS`) y estado de la conexión de red.
 * Microservicios propios (Spring Boot): rúbricas y evaluaciones con base de datos PostgreSQL en Neon (H2 local como respaldo) y CRUD completo.
 * Sincronización: las evaluaciones se guardan primero en el teléfono y se envían al servidor cuando hay red. Se pueden editar (retroalimentación) y eliminar desde la app.
 * API externa (Retrofit): clima en terreno de la sede del usuario (Open-Meteo) en la pestaña "Clima", con recomendación para evaluar al aire libre.
-* Manejo de errores específico: `IOException` (sin conexión) y `HttpException` (error del servidor) con mensajes visibles en pantalla.
+* Manejo de errores con jerarquía propia: `sealed class ErrorApp` (`SinConexion`, `NoEncontrado`, `ErrorServidor`) traduce las excepciones de red (`IOException`, `HttpException`) y cada tipo entrega su propio mensaje en pantalla.
 
 ---
 
@@ -117,7 +117,7 @@ El archivo `neon.env` no se sube al repositorio. Si no existe `neon.env` (o no e
 ---
 
 ## Tablero de Tareas
-* Trello: [Tablero de Planificación — Proyecto ESF](https://trello.com/b/7V3ETAD3/proyecto-esf-grupo-15)
+* Trello: [Tablero de Planificación: Proyecto ESF](https://trello.com/b/7V3ETAD3/proyecto-esf-grupo-15)
 
 ---
 
@@ -151,7 +151,7 @@ cd backend && ./gradlew test                                              # micr
 
 | Conjunto | Cantidad | Resultado |
 |---|---|---|
-| Pruebas unitarias de la app (`app/src/test`) | 115 | todas pasan |
+| Pruebas unitarias de la app (`app/src/test`) | 134 | todas pasan |
 | Pruebas instrumentadas: Room y pantallas Compose (`app/src/androidTest`) | 26 | todas pasan |
 | Pruebas de los microservicios (`backend/ms-*/src/test`) | 30 | todas pasan |
 
