@@ -2,7 +2,7 @@ package com.duoc.esfocar.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.duoc.esfocar.data.api.ErroresRed
+import com.duoc.esfocar.data.api.ErrorApp
 import com.duoc.esfocar.data.api.MicroserviciosClient
 import com.duoc.esfocar.repository.RubricasServidorRepository
 import com.duoc.esfocar.ui.rubricas.CriterioItem
@@ -13,8 +13,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import retrofit2.HttpException
-import java.io.IOException
 
 data class CriterioFormulario(val nombre: String = "", val ponderacion: String = "")
 
@@ -59,12 +57,12 @@ class RubricasViewModel(
                 if (remotas.isEmpty()) it.copy(cargando = false)
                 else it.copy(rubricas = remotas, desdeServidor = true, cargando = false)
             }
-        } catch (e: IOException) {
-            _estado.update {
-                it.copy(cargando = false, mensaje = "Sin conexión con el microservicio de rúbricas: se muestran las rúbricas locales")
+        } catch (e: ErrorApp) {
+            val mensaje = when (e) {
+                is ErrorApp.SinConexion -> "Sin conexión con el microservicio de rúbricas: se muestran las rúbricas locales"
+                else -> e.paraUsuario(SERVIDOR)
             }
-        } catch (e: HttpException) {
-            _estado.update { it.copy(cargando = false, mensaje = ErroresRed.mensaje(e)) }
+            _estado.update { it.copy(cargando = false, mensaje = mensaje) }
         }
     }
 
@@ -170,11 +168,12 @@ class RubricasViewModel(
                 )
             }
             true
-        } catch (e: IOException) {
-            _estado.update { it.copy(guardando = false, formulario = formulario.copy(error = "Sin conexión con el servidor: la rúbrica no se guardó")) }
-            false
-        } catch (e: HttpException) {
-            _estado.update { it.copy(guardando = false, formulario = formulario.copy(error = ErroresRed.mensaje(e))) }
+        } catch (e: ErrorApp) {
+            val error = when (e) {
+                is ErrorApp.SinConexion -> "Sin conexión con el servidor: la rúbrica no se guardó"
+                else -> e.paraUsuario(SERVIDOR)
+            }
+            _estado.update { it.copy(guardando = false, formulario = formulario.copy(error = error)) }
             false
         }
     }
@@ -194,11 +193,12 @@ class RubricasViewModel(
                 it.copy(rubricas = it.rubricas.filterNot { r -> r.remoteId == rubrica.remoteId }, mensaje = "Rúbrica eliminada")
             }
             true
-        } catch (e: IOException) {
-            _estado.update { it.copy(mensaje = "Sin conexión con el servidor: la rúbrica no se eliminó") }
-            false
-        } catch (e: HttpException) {
-            _estado.update { it.copy(mensaje = ErroresRed.mensaje(e)) }
+        } catch (e: ErrorApp) {
+            val mensaje = when (e) {
+                is ErrorApp.SinConexion -> "Sin conexión con el servidor: la rúbrica no se eliminó"
+                else -> e.paraUsuario(SERVIDOR)
+            }
+            _estado.update { it.copy(mensaje = mensaje) }
             false
         }
     }
@@ -208,6 +208,8 @@ class RubricasViewModel(
     }
 
     companion object {
+        private const val SERVIDOR = "El servidor"
+
         fun generarCodigo(categoria: String, sufijo: Long = System.currentTimeMillis() % 100000): String {
             val sigla = categoria.filter { it.isLetter() }.take(3).uppercase().ifEmpty { "GEN" }
             return "RUB-$sigla-$sufijo"

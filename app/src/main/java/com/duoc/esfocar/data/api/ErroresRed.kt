@@ -9,17 +9,16 @@ object ErroresRed {
 
     private val gson = Gson()
 
-    fun mensaje(e: HttpException): String {
+    fun detalle(e: HttpException): String? {
         val cuerpo = try {
             e.response()?.errorBody()?.string()
         } catch (io: IOException) {
             null
         }
-        val detalle = try {
+        return try {
             cuerpo?.let { gson.fromJson(it, Map::class.java)?.get("error") as? String }
         } catch (json: JsonSyntaxException) {
             null
         }
-        return detalle ?: "El servidor respondió con error ${e.code()}"
     }
 }

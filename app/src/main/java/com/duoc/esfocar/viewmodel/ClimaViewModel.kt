@@ -10,8 +10,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import retrofit2.HttpException
-import java.io.IOException
+import com.duoc.esfocar.data.api.ErrorApp
 
 sealed class EstadoClima {
     data object Cargando : EstadoClima()
@@ -34,10 +33,14 @@ class ClimaViewModel(
         _estado.value = EstadoClima.Cargando
         _estado.value = try {
             EstadoClima.Exito(repository.obtener(Sede.desdeNombre(sede)))
-        } catch (e: IOException) {
-            EstadoClima.Error("Sin conexión a internet: no se pudo consultar el clima")
-        } catch (e: HttpException) {
-            EstadoClima.Error("El servicio del clima respondió con error ${e.code()}")
+        } catch (e: ErrorApp) {
+            EstadoClima.Error(
+                when (e) {
+                    is ErrorApp.SinConexion -> "Sin conexión a internet: no se pudo consultar el clima"
+                    is ErrorApp.ErrorServidor -> "El servicio del clima respondió con error ${e.codigo}"
+                    is ErrorApp.NoEncontrado -> "El servicio del clima no tiene datos para esta sede"
+                }
+            )
         }
     }
 }

@@ -2,6 +2,7 @@ package com.duoc.esfocar.repository
 
 import com.duoc.esfocar.data.api.ClimaApi
 import com.duoc.esfocar.data.api.RespuestaClima
+import com.duoc.esfocar.data.api.conErroresApp
 import com.duoc.esfocar.model.Clima
 import com.duoc.esfocar.model.DiaPronostico
 import com.duoc.esfocar.model.RecomendacionTerreno
@@ -10,7 +11,7 @@ import com.duoc.esfocar.model.Sede
 class ClimaRepository(private val api: ClimaApi) {
 
     suspend fun obtener(sede: Sede): Clima {
-        return aClima(sede, api.pronostico(sede.latitud, sede.longitud))
+        return aClima(sede, conErroresApp { api.pronostico(sede.latitud, sede.longitud) })
     }
 
     companion object {

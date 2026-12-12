@@ -5,8 +5,8 @@ import com.duoc.esfocar.data.EvaluacionEntity
 import com.duoc.esfocar.data.api.EvaluacionRemota
 import com.duoc.esfocar.data.api.EvaluacionesApi
 import kotlinx.coroutines.flow.Flow
-import retrofit2.HttpException
-import java.io.IOException
+import com.duoc.esfocar.data.api.ErrorApp
+import com.duoc.esfocar.data.api.conErroresApp
 
 class EvaluacionRepository(
     private val dao: EvaluacionDao,
@@ -29,11 +29,9 @@ class EvaluacionRepository(
         val remoteId = evaluacion.remoteId
         if (remoteId != null && api != null) {
             try {
-                api.actualizar(remoteId, aRemota(actualizada))
-            } catch (e: IOException) {
-                return ResultadoOperacion.SIN_CONEXION
-            } catch (e: HttpException) {
-                return ResultadoOperacion.ERROR_SERVIDOR
+                conErroresApp { api.actualizar(remoteId, aRemota(actualizada)) }
+            } catch (e: ErrorApp) {
+                return resultadoDe(e)
             }
         }
         dao.actualizar(actualizada)
@@ -44,11 +42,9 @@ class EvaluacionRepository(
         val remoteId = evaluacion.remoteId
         if (remoteId != null && api != null) {
             try {
-                api.eliminar(remoteId)
-            } catch (e: IOException) {
-                return ResultadoOperacion.SIN_CONEXION
-            } catch (e: HttpException) {
-                return ResultadoOperacion.ERROR_SERVIDOR
+                conErroresApp { api.eliminar(remoteId) }
+            } catch (e: ErrorApp) {
+                return resultadoDe(e)
             }
         }
         dao.eliminarPorId(evaluacion.id)
@@ -63,15 +59,13 @@ class EvaluacionRepository(
                 if (enviar(pendiente)) cambios++
             }
             val conocidos = dao.obtenerIdsRemotos().toSet()
-            servidor.listar()
+            conErroresApp { servidor.listar() }
                 .filter { it.id != null && it.id !in conocidos }
                 .forEach { remota ->
                     dao.insertar(desdeRemota(remota))
                     cambios++
                 }
-        } catch (e: IOException) {
-            return -1
-        } catch (e: HttpException) {
+        } catch (e: ErrorApp) {
             return -1
         }
         return cambios
@@ -80,14 +74,17 @@ class EvaluacionRepository(
     private suspend fun enviar(evaluacion: EvaluacionEntity): Boolean {
         val servidor = api ?: return false
         return try {
-            val creada = servidor.crear(aRemota(evaluacion))
+            val creada = conErroresApp { servidor.crear(aRemota(evaluacion)) }
             dao.actualizar(evaluacion.copy(remoteId = creada.id))
             true
-        } catch (e: IOException) {
-            false
-        } catch (e: HttpException) {
+        } catch (e: ErrorApp) {
             false
         }
+    }
+
+    private fun resultadoDe(error: ErrorApp): ResultadoOperacion = when (error) {
+        is ErrorApp.SinConexion -> ResultadoOperacion.SIN_CONEXION
+        is ErrorApp.NoEncontrado, is ErrorApp.ErrorServidor -> ResultadoOperacion.ERROR_SERVIDOR
     }
 
     companion object {

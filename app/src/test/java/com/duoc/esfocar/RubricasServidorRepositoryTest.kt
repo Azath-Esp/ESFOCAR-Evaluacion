@@ -1,6 +1,7 @@
 package com.duoc.esfocar
 
 import com.duoc.esfocar.data.api.CriterioRemoto
+import com.duoc.esfocar.data.api.ErrorApp
 import com.duoc.esfocar.data.api.RubricaRemota
 import com.duoc.esfocar.data.api.RubricasApi
 import com.duoc.esfocar.repository.RubricasServidorRepository
@@ -70,8 +71,8 @@ class RubricasServidorRepositoryTest {
         assertEquals(100, item.criterios.sumOf { it.ponderacion })
     }
 
-    @Test(expected = IOException::class)
-    fun siElServidorNoRespondeLanzaIOException(): Unit = runBlocking {
+    @Test(expected = ErrorApp.SinConexion::class)
+    fun siElServidorNoRespondeLanzaSinConexion(): Unit = runBlocking {
         RubricasServidorRepository(ApiFalsa(emptyList(), falla = true)).obtener()
     }
 
